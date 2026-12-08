@@ -1,17 +1,21 @@
 package com.dinamite.lexlector.ui.components
 
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.dinamite.lexlector.R
 import com.dinamite.lexlector.model.Items_bottom_nav.*
+
 @Composable
 fun NavInferior(
     navController: NavHostController
@@ -24,12 +28,12 @@ fun NavInferior(
     )
     //Mira el historial de navegacion para obtener la ruta actual de la pantalla
     val backStackEntry by navController.currentBackStackEntryAsState()
-
     val currentRoute = backStackEntry?.destination?.route
 
-    //dibuja el contenedor del menu
+    //dibuja el contenedor del menu con el color de superficie del tema (crema o azul noche)
     NavigationBar(
-        containerColor = colorResource(id = R.color.azul) // le da color
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 6.dp
     ) {
         menuItems.forEach { item -> // genera un boton configurado con lo siguiente:
             val selected = currentRoute == item.ruta // evalua la ruta determinando si esta activa
@@ -37,19 +41,32 @@ fun NavInferior(
             NavigationBarItem(
                 selected = selected,
                 onClick = { //define la accion, hacia que pantalla irá
-                    navController.navigate(item.ruta)
+                    if (!selected) {
+                        navController.navigate(item.ruta) {
+                            // Evita apilar pantallas repetidas al tocar varias veces el menú
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 },
                 icon = {
-                    Icon(//le asigna un icono
-                        imageVector = item.icon,
-                        contentDescription = item.title
-                    )
-
+                    Icon(imageVector = item.icon, contentDescription = item.title)
                 },
-                colors = NavigationBarItemDefaults.colors( //le da color
-                    selectedIconColor = Color.White, //si esta seleccionado
-                    unselectedIconColor = Color.White, //si No lo está
-                    indicatorColor = colorResource(id = R.color.cian_azul) //color del indicador
+                // Texto bajo el ícono: ayuda a entender cada sección en el video/demo
+                label = {
+                    Text(
+                        text = item.title,
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    )
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer //píldora dorada suave
                 )
             )
         }
