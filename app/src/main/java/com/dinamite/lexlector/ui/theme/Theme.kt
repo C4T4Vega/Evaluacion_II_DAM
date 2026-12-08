@@ -1,58 +1,93 @@
 package com.dinamite.lexlector.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Esquema de colores para el modo claro: azul marino + dorado sobre papel crema
+private val LightColorScheme = lightColorScheme(
+    primary = AzulMarino,
+    onPrimary = PapelBlanco,
+    primaryContainer = AzulMarinoSuave,
+    onPrimaryContainer = AzulMarino,
+    secondary = Dorado,
+    onSecondary = AzulMarino,
+    secondaryContainer = DoradoSuave,
+    onSecondaryContainer = AzulMarino,
+    tertiary = Dorado,
+    onTertiary = AzulMarino,
+    background = PapelCrema,
+    onBackground = TintaOscura,
+    surface = PapelBlanco,
+    onSurface = TintaOscura,
+    surfaceVariant = PapelVariante,
+    onSurfaceVariant = TintaGris,
+    outline = BordeArena,
+    outlineVariant = BordeArenaSuave,
+    error = RojoError
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+// Esquema de colores para el modo oscuro: dorado brillante sobre azul noche
+private val DarkColorScheme = darkColorScheme(
+    primary = DoradoBrillante,
+    onPrimary = NocheProfunda,
+    primaryContainer = NocheVariante,
+    onPrimaryContainer = DoradoBrillante,
+    secondary = DoradoNoche,
+    onSecondary = NocheProfunda,
+    secondaryContainer = NocheVariante,
+    onSecondaryContainer = PapelNoche,
+    tertiary = DoradoBrillante,
+    onTertiary = NocheProfunda,
+    background = NocheProfunda,
+    onBackground = PapelNoche,
+    surface = NocheSuperficie,
+    onSurface = PapelNoche,
+    surfaceVariant = NocheVariante,
+    onSurfaceVariant = GrisNoche,
+    outline = BordeNoche,
+    outlineVariant = BordeNoche,
+    error = RojoErrorNoche
+)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+// Formas redondeadas coherentes para tarjetas, botones y campos
+private val LexShapes = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp)
 )
 
 @Composable
 fun LexLectorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    // Ajusta el color de los íconos de la barra de estado (hora, batería) según el tema
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            val controlador = WindowCompat.getInsetsController(window, view)
+            controlador.isAppearanceLightStatusBars = !darkTheme
+            controlador.isAppearanceLightNavigationBars = !darkTheme
+        }
     }
 
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = LexShapes,
         content = content
     )
 }
