@@ -53,7 +53,7 @@ object ApunteRepository {
                 val remotos = RetrofitInstance.api.obtenerApuntes()
                 if (remotos.isNotEmpty()) {
                     remotos.forEach { apunteDao?.insert(it) }
-                    _apuntes = (_apuntes + remotos).distinctBy { it.id }
+                    _apuntes = (remotos + _apuntes).distinctBy { it.id }
                 }
             } catch (_: Exception) { }
         }
