@@ -1,5 +1,10 @@
 package com.dinamite.lexlector.ui
 
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -73,8 +78,8 @@ fun CatalogoScreen(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val azul = colorResource(id = R.color.azul)
-    val cianAzul = colorResource(id = R.color.cian_azul)
+    val azul = MaterialTheme.colorScheme.primary
+    val cianAzul = MaterialTheme.colorScheme.secondary
 
     val resultados = remember(consulta) { viewModel.buscarLeyes(consulta) }
 
@@ -118,8 +123,8 @@ fun CatalogoScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = azul,
                         unfocusedBorderColor = cianAzul,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         cursorColor = azul
                     )
                 )
@@ -127,7 +132,7 @@ fun CatalogoScreen(
                 Text(
                     text = "Documentos",
                     modifier = Modifier.weight(1f),
-                    fontFamily = FontFamily(Font(R.font.clashgrotesk)),
+                    fontFamily = FuenteTitulos,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = azul
@@ -153,6 +158,46 @@ fun CatalogoScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        if (viewModel.cargandoApi) {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                color = MaterialTheme.colorScheme.secondary
+            )
+        } else if (viewModel.usandoRespaldoLocal) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Modo sin conexión · Mostrando catálogo local",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { viewModel.cargarLeyesDesdeApi() }) {
+                        Text(
+                            text = "Reintentar",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+
         if (buscadorAbierto) {
             SeccionBusqueda(
                 consulta = consulta,
@@ -170,13 +215,13 @@ fun CatalogoScreen(
             )
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(4),
+                columns = GridCells.Fixed(3),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
                 contentPadding = PaddingValues(bottom = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
@@ -189,7 +234,7 @@ fun CatalogoScreen(
 
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         contentPadding = PaddingValues(end = 8.dp)
                     ) {
                         listItems(items = leyesRecientes, key = { it.id }) { ley ->
@@ -199,7 +244,8 @@ fun CatalogoScreen(
                                     viewModel.seleccionarLey(ley)
                                     onLeyClick(ley)
                                 },
-                                modifier = Modifier.width(72.dp)
+                                modifier = Modifier.width(92.dp),
+                                compacta = false
                             )
                         }
                     }
@@ -226,7 +272,7 @@ fun CatalogoScreen(
                             onLeyClick(ley)
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        compacta = true
+                        compacta = false
                     )
                 }
             }
@@ -241,8 +287,8 @@ private fun SeccionBusqueda(
     modifier: Modifier = Modifier,
     onLeyClick: (Ley) -> Unit
 ) {
-    val azul = colorResource(id = R.color.azul)
-    val cianAzul = colorResource(id = R.color.cian_azul)
+    val azul = MaterialTheme.colorScheme.primary
+    val cianAzul = MaterialTheme.colorScheme.secondary
 
     Column(modifier = modifier) {
         Text(
@@ -283,13 +329,13 @@ private fun SeccionBusqueda(
                                 text = ley.nombre,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.Black
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "${ley.autor} · Actualizado: ${ley.anioActual}",
                                 fontSize = 13.sp,
-                                color = Color.DarkGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -305,14 +351,14 @@ private fun MensajeBusqueda(texto: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colorResource(id = R.color.cian_azul).copy(alpha = 0.25f))
+            .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f))
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = texto,
             fontSize = 13.sp,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }

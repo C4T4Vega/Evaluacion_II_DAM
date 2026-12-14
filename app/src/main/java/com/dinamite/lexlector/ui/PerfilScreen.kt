@@ -5,32 +5,66 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Logout
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.dinamite.lexlector.R
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
 import com.dinamite.lexlector.viewmodel.AuthViewModel
 
 @Composable
@@ -44,10 +78,7 @@ fun PerfilScreen(
     // 2. Variable simple para abrir o cerrar el modal de cerrar sesión
     var mostrarModal by remember { mutableStateOf(false) }
 
-    // 3. Variable de modo oscuro desde el ViewModel
-    val esOscuro = viewModel.modoOscuro
-
-    // 4. Lanzador nativo para abrir la cámara del teléfono
+    // 3. Lanzador nativo para abrir la cámara del teléfono
     val camaraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bitmap: Bitmap? ->
@@ -78,185 +109,264 @@ fun PerfilScreen(
         }
     }
 
-    // Colores que cambian según el interruptor de modo oscuro
-    val colorFondo = if (esOscuro) Color(0xFF1E1E1E) else Color(0xFFF5F5F5)
-    val colorTexto = if (esOscuro) Color.White else Color.Black
-    val colorCampo = if (esOscuro) Color.White else colorResource(id = R.color.azul)
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colorFondo)
-            .padding(24.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 24.dp)
     ) {
-        Spacer(modifier = Modifier.height(30.dp))
-
         // Título de la pantalla
         Text(
             text = "Perfil",
-            fontFamily = FontFamily(Font(R.font.clashgrotesk)),
-            fontSize = 22.sp,
+            fontFamily = FuenteTitulos,
+            fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = colorTexto
+            color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()
+        // Tarjeta de cabecera con avatar, nombre, rol y botón de cámara
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
-            // FOTO DE PERFIL CON CÁMARA (Tarea 2.6)
-            Box(
-                contentAlignment = Alignment.BottomEnd
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (viewModel.fotoPerfil != null) {
-                    // Muestra la foto tomada con la cámara nativa
-                    Image(
-                        bitmap = viewModel.fotoPerfil!!.asImageBitmap(),
-                        contentDescription = "Foto tomada con cámara",
-                        contentScale = ContentScale.Crop,
+                // FOTO DE PERFIL CON CÁMARA (Tarea 2.6)
+                Box(contentAlignment = Alignment.BottomEnd) {
+                    if (viewModel.fotoPerfil != null) {
+                        Image(
+                            bitmap = viewModel.fotoPerfil!!.asImageBitmap(),
+                            contentDescription = "Foto tomada con cámara",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(96.dp)
+                                .clip(CircleShape)
+                                .border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape)
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(id = R.drawable.lexlector),
+                            contentDescription = "Foto de perfil",
+                            modifier = Modifier
+                                .size(96.dp)
+                                .clip(CircleShape)
+                                .border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape)
+                                .background(MaterialTheme.colorScheme.primary)
+                        )
+                    }
+
+                    // Botón flotante circular con ícono de cámara
+                    IconButton(
+                        onClick = abrirCamara,
                         modifier = Modifier
-                            .size(90.dp)
+                            .size(34.dp)
                             .clip(CircleShape)
-                    )
-                } else {
-                    // Muestra el logo por defecto si todavía no toma foto
-                    Image(
-                        painter = painterResource(id = R.drawable.lexlector),
-                        contentDescription = "Foto de perfil",
-                        modifier = Modifier
-                            .size(90.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
+                            .background(MaterialTheme.colorScheme.secondary)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = "Tomar foto con cámara",
+                            tint = MaterialTheme.colorScheme.onSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Nombre y Apellido del usuario
+                Text(
+                    text = "${usuario?.nombre ?: "Usuario"} ${usuario?.apellido ?: ""}".trim(),
+                    fontFamily = FuenteTitulos,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // Chip con el rol
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = usuario?.rol?.ifBlank { "Estudiante" } ?: "Estudiante",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
 
-                // Botoncito flotante circular con icono de cámara
-                IconButton(
+                Spacer(modifier = Modifier.height(14.dp))
+
+                OutlinedButton(
                     onClick = abrirCamara,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(colorResource(id = R.color.azul))
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Icon(
                         imageVector = Icons.Default.CameraAlt,
-                        contentDescription = "Tomar foto con cámara",
-                        tint = Color.White,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Cambiar foto con cámara",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
-            // Botón de texto alternativo para abrir la cámara
-            TextButton(onClick = abrirCamara) {
-                Text(
-                    text = "Tomar foto con cámara",
-                    fontSize = 13.sp,
-                    color = colorCampo
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Nombre y Apellido del usuario
-            Text(
-                text = "${usuario?.nombre ?: ""} ${usuario?.apellido ?: ""}",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                color = colorTexto
+        // Campo de Correo (solo lectura)
+        OutlinedTextField(
+            value = usuario?.correo ?: "",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Correo") },
+            leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.outline,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                focusedLeadingIconColor = MaterialTheme.colorScheme.secondary,
+                unfocusedLeadingIconColor = MaterialTheme.colorScheme.secondary,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
             )
+        )
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            // Campo de Correo (solo lectura)
-            OutlinedTextField(
-                value = usuario?.correo ?: "",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Correo") },
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = colorTexto),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = colorCampo,
-                    focusedBorderColor = colorCampo,
-                    unfocusedTextColor = colorCampo,
-                    focusedTextColor = colorCampo,
-                    focusedLabelColor = colorCampo,
-                    unfocusedLabelColor = colorCampo
-                )
+        // Campo de Contraseña oculta (solo lectura)
+        OutlinedTextField(
+            value = usuario?.contrasena ?: "",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Contraseña") },
+            leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+            visualTransformation = PasswordVisualTransformation(),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.outline,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                focusedLeadingIconColor = MaterialTheme.colorScheme.secondary,
+                unfocusedLeadingIconColor = MaterialTheme.colorScheme.secondary,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface
             )
+        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
-            // Campo de Contraseña oculta (solo lectura)
-            OutlinedTextField(
-                value = usuario?.contrasena ?: "",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Contraseña") },
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = colorTexto),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = colorCampo,
-                    focusedBorderColor = colorCampo,
-                    unfocusedTextColor = colorCampo,
-                    focusedTextColor = colorCampo,
-                    focusedLabelColor = colorCampo,
-                    unfocusedLabelColor = colorCampo
-                )
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Interruptor para cambiar a modo oscuro
+        // Tarjeta con interruptor de Modo Oscuro / Claro
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = if (viewModel.modoOscuro) "Modo Oscuro Activado" else "Modo Claro Activado",
-                    color = colorTexto,
-                    fontWeight = FontWeight.Medium
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = if (viewModel.modoOscuro) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary
+                    )
+                    Column {
+                        Text(
+                            text = "Tema de lectura",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (viewModel.modoOscuro) "Modo oscuro (azul noche)" else "Modo claro (papel crema)",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 Switch(
                     checked = viewModel.modoOscuro,
                     onCheckedChange = { viewModel.cambiarModoOscuro(it) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = colorResource(id = R.color.azul),
-                        checkedTrackColor = colorResource(id = R.color.cian_azul),
-                        uncheckedThumbColor = Color.Gray,
-                        uncheckedTrackColor = Color.LightGray
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 )
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Botón para cerrar sesión
-            Button(
-                onClick = { mostrarModal = true },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colorResource(id = R.color.azul),
-                    contentColor = Color.White
-                )
-            ) {
-                Text(text = "Cerrar Sesión")
-            }
         }
 
-        // Modal de confirmacion para salir
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Botón para cerrar sesión
+        OutlinedButton(
+            onClick = { mostrarModal = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Logout,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Cerrar sesión",
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Modal de confirmación para salir
         if (mostrarModal) {
             AlertDialog(
                 onDismissRequest = { mostrarModal = false },
-                title = { Text(text = "Cerrar Sesión") },
+                title = { Text(text = "Cerrar sesión") },
                 text = { Text(text = "¿Estás seguro de que deseas salir?") },
                 confirmButton = {
                     Button(

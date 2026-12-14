@@ -1,5 +1,6 @@
 package com.dinamite.lexlector.ui
 
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -55,7 +56,7 @@ fun CrearNotaScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Volver",
-                tint = colorResource(id = R.color.azul)
+                tint = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -63,15 +64,15 @@ fun CrearNotaScreen(
 
         Text(
             text = if (ApunteRepository.modoEdicion) "Editar Apunte" else "Nuevo Apunte de Estudio",
-            fontFamily = FontFamily(Font(R.font.clashgrotesk)),
+            fontFamily = FuenteTitulos,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = "Asociado a: ${apunteEnEdicion?.leyNombre ?: leyNombre}",
             fontSize = 13.sp,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -82,6 +83,7 @@ fun CrearNotaScreen(
             onValueChange = { titulo = it },
             label = { Text("Título del apunte") },
             placeholder = { Text("Ej: Análisis Art. 1437") },
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -93,6 +95,7 @@ fun CrearNotaScreen(
             onValueChange = { contenido = it },
             label = { Text("Notas y apuntes del artículo") },
             placeholder = { Text("Escribe aquí tu resumen...") },
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(120.dp),
@@ -106,12 +109,12 @@ fun CrearNotaScreen(
             text = "Esquema / Mapa Conceptual",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = "Ingresa los conceptos para armar el mapa visual:",
             fontSize = 12.sp,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -121,6 +124,7 @@ fun CrearNotaScreen(
             onValueChange = { conceptoPrincipal = it },
             label = { Text("Concepto Principal (Arriba)") },
             placeholder = { Text("Ej: Contratos") },
+            shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -135,6 +139,7 @@ fun CrearNotaScreen(
                 onValueChange = { subconcepto1 = it },
                 label = { Text("Subconcepto 1") },
                 placeholder = { Text("Ej: Unilateral") },
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.weight(1f)
             )
             OutlinedTextField(
@@ -142,16 +147,18 @@ fun CrearNotaScreen(
                 onValueChange = { subconcepto2 = it },
                 label = { Text("Subconcepto 2") },
                 placeholder = { Text("Ej: Bilateral") },
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.weight(1f)
             )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Vista previa del esquma
+        // Vista previa del mapa conceptual
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.cian_azul).copy(alpha = 0.3f))
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
         ) {
             Column(
                 modifier = Modifier
@@ -160,10 +167,10 @@ fun CrearNotaScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "vista previa esquma",
-                    fontSize = 11.sp,
+                    text = "Vista previa del mapa conceptual",
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.azul)
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -172,12 +179,12 @@ fun CrearNotaScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(colorResource(id = R.color.azul))
+                        .background(MaterialTheme.colorScheme.primary)
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
                         text = if (conceptoPrincipal.isNotBlank()) conceptoPrincipal else "Concepto Principal",
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -187,7 +194,7 @@ fun CrearNotaScreen(
                 Icon(
                     imageVector = Icons.Default.ArrowDownward,
                     contentDescription = "Conector",
-                    tint = colorResource(id = R.color.azul),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
                 )
 
@@ -199,13 +206,13 @@ fun CrearNotaScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .border(1.dp, colorResource(id = R.color.azul), RoundedCornerShape(8.dp))
-                            .background(Color.White)
+                            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = if (subconcepto1.isNotBlank()) subconcepto1 else "Subconcepto 1",
-                            color = colorResource(id = R.color.azul),
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 12.sp
                         )
                     }
@@ -213,13 +220,13 @@ fun CrearNotaScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .border(1.dp, colorResource(id = R.color.azul), RoundedCornerShape(8.dp))
-                            .background(Color.White)
+                            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = if (subconcepto2.isNotBlank()) subconcepto2 else "Subconcepto 2",
-                            color = colorResource(id = R.color.azul),
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 12.sp
                         )
                     }
@@ -274,10 +281,15 @@ fun CrearNotaScreen(
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = colorResource(id = R.color.azul))
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text(if (ApunteRepository.modoEdicion) "Guardar Cambios" else "Guardar Apunte", color = Color.White, fontSize = 15.sp)
+            Text(if (ApunteRepository.modoEdicion) "Guardar Cambios" else "Guardar Apunte", color = MaterialTheme.colorScheme.onPrimary, fontSize = 15.sp)
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }

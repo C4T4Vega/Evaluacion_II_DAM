@@ -1,6 +1,9 @@
 package com.dinamite.lexlector.ui
 
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +68,7 @@ fun DetalleApunteScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Volver",
-                    tint = colorResource(id = R.color.azul)
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
@@ -77,7 +80,7 @@ fun DetalleApunteScreen(
             ) {
                 Text(
                     text = "Editar",
-                    color = colorResource(id = R.color.azul),
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -87,19 +90,27 @@ fun DetalleApunteScreen(
 
         Text(
             text = apunte?.titulo ?: "Sin título",
-            fontFamily = FontFamily(Font(R.font.clashgrotesk)),
+            fontFamily = FuenteTitulos,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Ley: ${apunte?.leyNombre ?: "General"}",
-            fontSize = 14.sp,
-            color = Color.Gray
-        )
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+            Text(
+                text = apunte?.leyNombre ?: "General",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -107,7 +118,7 @@ fun DetalleApunteScreen(
             text = "Contenido",
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -125,14 +136,15 @@ fun DetalleApunteScreen(
                 text = "Mapa Conceptual",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = colorResource(id = R.color.azul)
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = colorResource(id = R.color.cian_azul).copy(alpha = 0.25f))
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
             ) {
                 Column(
                     modifier = Modifier
@@ -143,12 +155,12 @@ fun DetalleApunteScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .background(colorResource(id = R.color.azul))
+                            .background(MaterialTheme.colorScheme.primary)
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         Text(
                             text = apunte?.conceptoPrincipal.orEmpty(),
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -156,7 +168,7 @@ fun DetalleApunteScreen(
                     Icon(
                         imageVector = Icons.Default.ArrowDownward,
                         contentDescription = null,
-                        tint = colorResource(id = R.color.azul),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
 
@@ -168,12 +180,13 @@ fun DetalleApunteScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White)
+                                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(
                                     text = apunte?.subconcepto1.orEmpty(),
-                                    color = colorResource(id = R.color.azul)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -181,12 +194,13 @@ fun DetalleApunteScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White)
+                                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(
                                     text = apunte?.subconcepto2.orEmpty(),
-                                    color = colorResource(id = R.color.azul)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
