@@ -203,10 +203,11 @@ LoginScreen → (login correcto) → LoginConNotificacion
 
 **Regla importante:** abrir la app con una sesión guardada, navegar al home o cambiar de pestaña **no** vuelve a pedir permiso ni a notificar. Si el permiso ya estaba concedido, tampoco se vuelve a preguntar, pero se envía la notificación en cada inicio de sesión.
 
-### Modo oscuro
+### Identidad visual y modo oscuro (`ui/theme/` y `ui/components/`)
 
-* El estado del tema se maneja con la variable `modoOscuro` dentro de `AuthViewModel`.
-* En `MainActivity`, toda la aplicación está envuelta en `LexLectorTheme(darkTheme = authViewModel.modoOscuro)`. Al mover el interruptor (`Switch`) en el perfil, toda la app cambia sus colores al instante.
+* **Paleta "Jurídico elegante" (Material 3):** combina azul marino (`#1B2A4A`) y dorado (`#B08D57`) sobre fondo papel crema (`#FAF6EE`) para reducir la fatiga visual en lecturas prolongadas, junto con tipografía con serifa (`FuenteTitulos`) para encabezados y sans-serif para artículos.
+* **Portadas editoriales dinámicas (`TarjetaLibro`):** genera portadas tipo encuadernación jurídica con lomo, filetes dorados y siglas o número oficial de cada cuerpo legal (`CC`, `CT`, `CPR`, `CPP`, `21.561`, `21.643`, etc.).
+* **Modo oscuro (`NocheProfunda` + `DoradoBrillante`):** el estado del tema se maneja con `modoOscuro` dentro de `AuthViewModel` y persiste en `SharedPreferences`. Al activar el interruptor (`Switch`) en el perfil, toda la aplicación —incluyendo el lector— adapta sus colores al instante.
 
 ---
 
@@ -291,7 +292,7 @@ app/src/main/java/com/dinamite/lexlector/
 ├── repository/             # UsuarioRepository, LeyRepository, ApunteRepository
 ├── viewmodel/              # Lógica y estado de las pantallas (AuthViewModel, LeyViewModel)
 ├── ui/                     # Pantallas y componentes visuales en Jetpack Compose
-│   ├── components/         # NavInferior, TarjetaLibro, TarjetaLibroApunte
+│   ├── components/         # ComponentesLex, NavInferior, TarjetaLibro, TarjetaLibroApunte
 │   ├── navigation/         # Navegacion, NavScreen, NavigationUtils
 │   ├── notificaciones/     # NotificacionLogin, PermisoNotificacionesScreen, LoginConNotificacion
 │   ├── theme/              # Colores, fuentes y configuración del tema claro/oscuro
