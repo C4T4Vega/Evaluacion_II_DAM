@@ -1,5 +1,7 @@
 package com.dinamite.lexlector.ui
 
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -53,8 +55,8 @@ fun ListaApuntesScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onCrearNuevoApunte,
-                containerColor = colorResource(id = R.color.azul),
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Nuevo apunte")
             }
@@ -76,23 +78,23 @@ fun ListaApuntesScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Volver",
-                        tint = colorResource(id = R.color.azul)
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
                         text = "Apuntes de Estudio",
-                        fontFamily = FontFamily(Font(R.font.clashgrotesk)),
+                        fontFamily = FuenteTitulos,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
-                        color = colorResource(id = R.color.azul)
+                        color = MaterialTheme.colorScheme.primary
                     )
                     if (!leyNombreFiltro.isNullOrBlank()) {
                         Text(
                             text = "Norma: $leyNombreFiltro",
                             fontSize = 13.sp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -113,13 +115,13 @@ fun ListaApuntesScreen(
                             text = "No tienes apuntes guardados aún",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Toca el botón + para crear tu primera nota con esquema.",
                             fontSize = 13.sp,
-                            color = Color.DarkGray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -149,7 +151,8 @@ fun TarjetaApunte(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Título y botón eliminar
@@ -162,7 +165,7 @@ fun TarjetaApunte(
                     text = apunte.titulo,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = colorResource(id = R.color.azul),
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onEliminar) {
@@ -178,14 +181,14 @@ fun TarjetaApunte(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(colorResource(id = R.color.cian_azul).copy(alpha = 0.4f))
+                    .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = apunte.leyNombre,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
@@ -201,14 +204,14 @@ fun TarjetaApunte(
             // Si el apunte tiene mapa conceptual, lo dibujamos en miniatura
             if (apunte.conceptoPrincipal.isNotBlank()) {
                 Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = Color.LightGray.copy(alpha = 0.5f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
                     text = "Mapa Conceptual:",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = colorResource(id = R.color.azul)
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -221,12 +224,12 @@ fun TarjetaApunte(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(colorResource(id = R.color.azul))
+                            .background(MaterialTheme.colorScheme.primary)
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = apunte.conceptoPrincipal,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -235,7 +238,7 @@ fun TarjetaApunte(
                     Icon(
                         imageVector = Icons.Default.ArrowDownward,
                         contentDescription = null,
-                        tint = colorResource(id = R.color.azul),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
 
@@ -248,14 +251,14 @@ fun TarjetaApunte(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .border(1.dp, colorResource(id = R.color.azul), RoundedCornerShape(6.dp))
-                                    .background(Color.White)
+                                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = apunte.subconcepto1,
                                     fontSize = 11.sp,
-                                    color = colorResource(id = R.color.azul)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -264,14 +267,14 @@ fun TarjetaApunte(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .border(1.dp, colorResource(id = R.color.azul), RoundedCornerShape(6.dp))
-                                    .background(Color.White)
+                                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = apunte.subconcepto2,
                                     fontSize = 11.sp,
-                                    color = colorResource(id = R.color.azul)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }

@@ -1,5 +1,6 @@
 package com.dinamite.lexlector.ui.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dinamite.lexlector.R
 import com.dinamite.lexlector.model.Apunte
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material3.Icon
 
 private const val MAX_CARACTERES_TITULO_APUNTE = 34
 private const val MAX_CARACTERES_LEY_APUNTE = 24
@@ -37,7 +44,7 @@ fun TarjetaLibroApunte(
     apunte: Apunte,
     modifier: Modifier = Modifier
 ) {
-    val azul = colorResource(id = R.color.azul)
+    val azul = MaterialTheme.colorScheme.primary
 
     Column(
         modifier = modifier
@@ -48,22 +55,37 @@ fun TarjetaLibroApunte(
                 .aspectRatio(0.68f),
             shape = RoundedCornerShape(7.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            colors = CardDefaults.cardColors(containerColor = azul)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Image(
-                    painter = painterResource(id = R.drawable.lexlector),
-                    contentDescription = "Portada del apunte",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-
+            // Portada tipo "hoja de cuaderno": franja dorada arriba y renglones
+            Column(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
-                        .fillMaxHeight()
-                        .width(3.dp)
-                        .background(Color.Black.copy(alpha = 0.18f))
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .background(MaterialTheme.colorScheme.secondary)
                 )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.EditNote,
+                        contentDescription = "Portada del apunte",
+                        tint = azul,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    repeat(4) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(if (it == 3) 0.6f else 1f)
+                                .height(1.dp)
+                                .background(azul.copy(alpha = 0.25f))
+                        )
+                    }
+                }
             }
         }
 
@@ -86,7 +108,7 @@ fun TarjetaLibroApunte(
             minLines = 1,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

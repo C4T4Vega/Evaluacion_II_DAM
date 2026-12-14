@@ -31,6 +31,12 @@ class LeyViewModel(
     // Documentos que el usuario ha abierto durante la sesión, del más reciente al mas antiguo.
     val vistosRecientemente = mutableStateListOf<Ley>()
 
+    // Estado de sincronización con Xano
+    var cargandoApi by mutableStateOf(false)
+        private set
+    var usandoRespaldoLocal by mutableStateOf(false)
+        private set
+
     // Ajustes de lectura
     var letraGrande by mutableStateOf(false)
     var fondoSepia by mutableStateOf(false)
@@ -43,13 +49,18 @@ class LeyViewModel(
     // Consulta el endpoint GET /leyes en Xano sin bloquear la interfaz
     fun cargarLeyesDesdeApi() {
         viewModelScope.launch {
+            cargandoApi = true
             try {
                 val leyesRemotas = repository.obtenerLeyesApi()
                 if (leyesRemotas.isNotEmpty()) {
                     todasLasLeyes = leyesRemotas
                 }
+                usandoRespaldoLocal = false
             } catch (_: Exception) {
                 // Si no hay internet o falla la API, mantiene las leyes locales sin caer
+                usandoRespaldoLocal = true
+            } finally {
+                cargandoApi = false
             }
         }
     }

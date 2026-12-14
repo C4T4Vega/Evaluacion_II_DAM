@@ -1,5 +1,6 @@
 package com.dinamite.lexlector.ui
 
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -21,10 +22,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.History
+import com.dinamite.lexlector.ui.components.colorTapa
+import com.dinamite.lexlector.ui.theme.DoradoBrillante
+import com.dinamite.lexlector.ui.theme.PapelCrema
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -72,8 +79,8 @@ fun HomeScreen(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val azul = colorResource(id = R.color.azul)
-    val cianAzul = colorResource(id = R.color.cian_azul)
+    val azul = MaterialTheme.colorScheme.primary
+    val cianAzul = MaterialTheme.colorScheme.secondary
 
     val resultados = remember(consulta) { viewModel.buscarLeyes(consulta) }
 
@@ -118,20 +125,27 @@ fun HomeScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = azul,
                         unfocusedBorderColor = cianAzul,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         cursorColor = azul
                     )
                 )
             } else {
-                Text(
-                    text = "Inicio",
-                    modifier = Modifier.weight(1f),
-                    fontFamily = FontFamily(Font(R.font.clashgrotesk)),
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = azul
-                )
+                val nombreUsuario = UsuarioRepository.usuarioLogueado?.nombre?.ifBlank { null }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Inicio",
+                        fontFamily = FuenteTitulos,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = azul
+                    )
+                    Text(
+                        text = "Hola, ${nombreUsuario ?: "Estudiante"} · Legislación chilena al día",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             IconButton(
@@ -200,7 +214,7 @@ private fun SeccionMisApuntes(
             text = "Mis Apuntes",
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -209,32 +223,45 @@ private fun SeccionMisApuntes(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(colorResource(id = R.color.cian_azul).copy(alpha = 0.3f))
+                    .height(140.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface)
                     .border(
                         width = 1.dp,
-                        color = colorResource(id = R.color.cian_azul).copy(alpha = 0.6f),
-                        shape = RoundedCornerShape(24.dp)
-                    ),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "Aún no hay apuntes creados",
-                    fontSize = 13.sp,
-                    color = Color.Gray
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.EditNote,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Text(
+                        text = "Aún no tienes apuntes. Abre una ley para crear tu primera nota con esquema.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         } else {
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(end = 8.dp)
             ) {
                 items(items = misApuntes, key = { it.id }) { apunte ->
                     com.dinamite.lexlector.ui.components.TarjetaLibroApunte(
                         apunte = apunte,
                         modifier = Modifier
-                            .width(72.dp)
+                            .width(84.dp)
                             .clickable {
                                 com.dinamite.lexlector.repository.ApunteRepository.apunteSeleccionado = apunte
                                 onApunteClick()
@@ -252,8 +279,8 @@ private fun SeccionBusquedaInicio(
     resultados: List<Ley>,
     onLeyClick: (Ley) -> Unit
 ) {
-    val azul = colorResource(id = R.color.azul)
-    val cianAzul = colorResource(id = R.color.cian_azul)
+    val azul = MaterialTheme.colorScheme.primary
+    val cianAzul = MaterialTheme.colorScheme.secondary
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -290,13 +317,13 @@ private fun SeccionBusquedaInicio(
                             text = ley.nombre,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.Black
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "${ley.autor} • Actualizado: ${ley.anioActual}",
                             fontSize = 13.sp,
-                            color = Color.DarkGray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -311,14 +338,14 @@ private fun MensajeBusquedaInicio(texto: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colorResource(id = R.color.cian_azul).copy(alpha = 0.25f))
+            .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f))
             .padding(20.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = texto,
             fontSize = 13.sp,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }
@@ -331,24 +358,54 @@ private fun SeccionAvisos() {
             text = "Avisos y noticias",
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Dashboard: un rectángulo redondeado con el mismo color de fondo de la pantalla.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(170.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.background)
-                .border(
-                    width = 1.dp,
-                    color = colorResource(id = R.color.cian_azul).copy(alpha = 0.6f),
-                    shape = RoundedCornerShape(24.dp)
+        // Tarjeta editorial destacada de reformas vigentes
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = colorTapa()),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Gavel,
+                        contentDescription = null,
+                        tint = DoradoBrillante,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Actualización normativa · Vigente",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = DoradoBrillante
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "Ley N.º 21.561 · Jornada laboral de 40 horas",
+                    fontFamily = FuenteTitulos,
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = PapelCrema
                 )
-        )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Revisa en el Código del Trabajo la reducción gradual de jornada y las nuevas reglas de compensación.",
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
+                    color = PapelCrema.copy(alpha = 0.85f)
+                )
+            }
+        }
     }
 }
 
@@ -362,7 +419,7 @@ private fun SeccionVistosRecientemente(
             text = "Vistos recientemente",
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
-            color = colorResource(id = R.color.azul)
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -371,29 +428,29 @@ private fun SeccionVistosRecientemente(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(colorResource(id = R.color.cian_azul).copy(alpha = 0.3f))
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface)
                     .border(
                         width = 1.dp,
-                        color = colorResource(id = R.color.cian_azul),
+                        color = MaterialTheme.colorScheme.outlineVariant,
                         shape = RoundedCornerShape(16.dp)
                     )
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.History,
                         contentDescription = null,
-                        tint = colorResource(id = R.color.azul)
+                        tint = MaterialTheme.colorScheme.secondary
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "No se han visto archivos recientemente",
                         fontSize = 13.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -406,7 +463,7 @@ private fun SeccionVistosRecientemente(
                     TarjetaLibro(
                         ley = ley,
                         onClick = { onLeyClick(ley) },
-                        modifier = Modifier.width(72.dp),
+                        modifier = Modifier.width(84.dp),
                         compacta = true
                     )
                 }

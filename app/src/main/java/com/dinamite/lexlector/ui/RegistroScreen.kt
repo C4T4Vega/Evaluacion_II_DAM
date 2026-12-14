@@ -1,23 +1,29 @@
 package com.dinamite.lexlector.ui
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.dinamite.lexlector.R
+import com.dinamite.lexlector.ui.components.BotonLex
+import com.dinamite.lexlector.ui.components.CampoLex
+import com.dinamite.lexlector.ui.components.MensajeErrorLex
+import com.dinamite.lexlector.ui.components.PlantillaAutenticacion
 import com.dinamite.lexlector.viewmodel.AuthViewModel
 
 @Composable
@@ -26,134 +32,85 @@ fun RegistroScreen(
     onRegistroExitoso: () -> Unit,
     onVolverALogin: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+    PlantillaAutenticacion(
+        titulo = "Crear cuenta",
+        subtitulo = "Guarda tus apuntes y retoma tus lecturas"
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.lexlector),
-            contentDescription = "icono de app",
-            modifier = Modifier
-                .size(80.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
+        // Nombre y apellido lado a lado para que el formulario se vea más corto
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(modifier = Modifier.weight(1f)) {
+                CampoLex(
+                    valor = viewModel.nombreRegistro,
+                    onCambio = { viewModel.nombreRegistro = it },
+                    etiqueta = "Nombre",
+                    icono = Icons.Outlined.Person
+                )
+            }
+            Box(modifier = Modifier.weight(1f)) {
+                CampoLex(
+                    valor = viewModel.apellidoRegistro,
+                    onCambio = { viewModel.apellidoRegistro = it },
+                    etiqueta = "Apellido",
+                    icono = Icons.Outlined.Badge
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        CampoLex(
+            valor = viewModel.correoRegistro,
+            onCambio = { viewModel.correoRegistro = it },
+            etiqueta = "Correo",
+            icono = Icons.Outlined.Email,
+            tipoTeclado = KeyboardType.Email
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
-        Text(text = "LexLector", fontFamily = FontFamily(Font(R.font.clashgrotesk)), style = MaterialTheme.typography.headlineLarge)
-        Spacer(modifier = Modifier.height(24.dp))
-        Text(text = "Registrarse", style = MaterialTheme.typography.titleMedium)
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        OutlinedTextField(
-            value = viewModel.nombreRegistro,
-            onValueChange = { viewModel.nombreRegistro = it },
-            label = { Text("Nombre") },
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(
-                color = colorResource(id = R.color.azul)
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(id = R.color.azul),
-                unfocusedBorderColor = colorResource(id = R.color.cian_azul),
-                focusedLabelColor = colorResource(id = R.color.azul),
-                unfocusedLabelColor = colorResource(id = R.color.cian_azul),
-                cursorColor = colorResource(id = R.color.azul)
-            )
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = viewModel.apellidoRegistro,
-            onValueChange = { viewModel.apellidoRegistro = it },
-            label = { Text("Apellido") },
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(
-                color = colorResource(id = R.color.azul)
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(id = R.color.azul),
-                unfocusedBorderColor = colorResource(id = R.color.cian_azul),
-                focusedLabelColor = colorResource(id = R.color.azul),
-                unfocusedLabelColor = colorResource(id = R.color.cian_azul),
-                cursorColor = colorResource(id = R.color.azul)
-            )
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = viewModel.correoRegistro,
-            onValueChange = { viewModel.correoRegistro = it },
-            label = { Text("Correo") },
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(
-                color = colorResource(id = R.color.azul)
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(id = R.color.azul),
-                unfocusedBorderColor = colorResource(id = R.color.cian_azul),
-                focusedLabelColor = colorResource(id = R.color.azul),
-                unfocusedLabelColor = colorResource(id = R.color.cian_azul),
-                cursorColor = colorResource(id = R.color.azul)
-            )
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = viewModel.claveRegistro,
-            onValueChange = { viewModel.claveRegistro = it },
-            label = { Text("Contraseña") },
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = TextStyle(
-                color = colorResource(id = R.color.azul)
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(id = R.color.azul),
-                unfocusedBorderColor = colorResource(id = R.color.cian_azul),
-                focusedLabelColor = colorResource(id = R.color.azul),
-                unfocusedLabelColor = colorResource(id = R.color.cian_azul),
-                cursorColor = colorResource(id = R.color.azul)
-            )
+        CampoLex(
+            valor = viewModel.claveRegistro,
+            onCambio = { viewModel.claveRegistro = it },
+            etiqueta = "Contraseña",
+            icono = Icons.Outlined.Lock,
+            esClave = true
         )
 
         if (viewModel.mensajeRegistro.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = viewModel.mensajeRegistro, color = Color.Red)
+            Spacer(modifier = Modifier.height(14.dp))
+            MensajeErrorLex(texto = viewModel.mensajeRegistro)
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
-        Button(
+        BotonLex(
+            texto = "Crear cuenta",
             onClick = {
                 if (viewModel.registrar()) {
                     onRegistroExitoso()
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colorResource(id = R.color.azul),
-                contentColor = Color.White
-            )
-        ) {
-            Text(text = "Registrarse")
-        }
+            }
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        TextButton(onClick = onVolverALogin,
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = colorResource(id = R.color.azul)
-            )) {
-            Text(text = "¿Ya tienes cuenta? Inicia sesión")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "¿Ya tienes cuenta?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TextButton(onClick = onVolverALogin) {
+                Text(
+                    text = "Inicia sesión",
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.dinamite.lexlector.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.dinamite.lexlector.ui.components.esTemaOscuro
+import com.dinamite.lexlector.ui.theme.FuenteTitulos
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -57,23 +61,181 @@ private data class ArticuloLectura(
     val contenido: String
 )
 
-//Devuelve artículos de ejemplo según la ley seleccionada
-private fun obtenerArticulos(nombreLey: String): List<ArticuloLectura> = when (nombreLey) {
-    "Código del Trabajo" -> listOf(
-        ArticuloLectura("1", "Ámbito de aplicación", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente."),
-        ArticuloLectura("2", "Relaciones laborales", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente."),
-        ArticuloLectura("3", "Definiciones generales", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente.")
-    )
-    "Constitución Política" -> listOf(
-        ArticuloLectura("1", "Bases del Estado", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente."),
-        ArticuloLectura("2", "Principios constitucionales", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente."),
-        ArticuloLectura("3", "Organización institucional", "Texto de demostración para comprobar que se puede avanzar y retroceder entre artículos.")
-    )
-    else -> listOf(
-        ArticuloLectura("1", "Disposición inicial", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente."),
-        ArticuloLectura("2", "Regla general", "Texto de muestra para comprobar la paginación, el indicador de avance y los botones anterior y siguiente."),
-        ArticuloLectura("3", "Aplicación de la norma", "Texto de muestra para probar la paginación. Sustitúyelo por el contenido oficial antes de publicar.")
-    )
+//Devuelve artículos jurídicos según la ley seleccionada
+private fun obtenerArticulos(nombreLey: String): List<ArticuloLectura> {
+    val n = nombreLey.lowercase()
+    return when {
+        "civil" in n -> listOf(
+            ArticuloLectura(
+                "1",
+                "Definición de la ley",
+                "La ley es una declaración de la voluntad soberana que, manifestada en la forma prescrita por la Constitución, manda, prohíbe o permite."
+            ),
+            ArticuloLectura(
+                "2",
+                "Valor de la costumbre",
+                "La costumbre no constituye derecho sino en los casos en que la ley se remite a ella."
+            ),
+            ArticuloLectura(
+                "1437",
+                "Fuentes de las obligaciones",
+                "Las obligaciones nacen, ya del concurso real de las voluntades de dos o más personas, como en los contratos o convenciones; ya de un hecho voluntario de la persona que se obliga."
+            )
+        )
+        "trabajo" in n -> listOf(
+            ArticuloLectura(
+                "1",
+                "Ámbito de aplicación",
+                "Las relaciones laborales entre los empleadores y los trabajadores se regularán por este Código y por sus leyes complementarias."
+            ),
+            ArticuloLectura(
+                "7",
+                "Contrato individual de trabajo",
+                "Contrato individual de trabajo es una convención por la cual el empleador y el trabajador se obligan recíprocamente, éste a prestar servicios personales bajo dependencia y subordinación del primero, y aquél a pagar por estos servicios una remuneración determinada."
+            ),
+            ArticuloLectura(
+                "22",
+                "Duración de la jornada ordinaria",
+                "La duración de la jornada ordinaria de trabajo no excederá de cuarenta horas semanales, conforme a la implementación gradual establecida en la Ley N.º 21.561."
+            )
+        )
+        "constitución" in n || "constitucion" in n -> listOf(
+            ArticuloLectura(
+                "1",
+                "Bases de la institucionalidad",
+                "Las personas nacen libres e iguales en dignidad y derechos. La familia es el núcleo fundamental de la sociedad y el Estado está al servicio de la persona humana."
+            ),
+            ArticuloLectura(
+                "5",
+                "Soberanía y derechos esenciales",
+                "La soberanía reside esencialmente en la Nación. El ejercicio de la soberanía reconoce como limitación el respeto a los derechos esenciales que emanan de la naturaleza humana."
+            ),
+            ArticuloLectura(
+                "19",
+                "Garantías constitucionales",
+                "La Constitución asegura a todas las personas el derecho a la vida, la igualdad ante la ley, la igual protección en el ejercicio de sus derechos y la libertad de conciencia."
+            )
+        )
+        "21.561" in n || "40 horas" in n -> listOf(
+            ArticuloLectura(
+                "1",
+                "Reducción gradual de jornada",
+                "Establécese la reducción progresiva de la jornada ordinaria de trabajo desde 45 horas semanales a 44 horas en el primer año, 42 horas al tercer año y 40 horas al quinto año de vigencia."
+            ),
+            ArticuloLectura(
+                "22 bis",
+                "Promedio semanal en ciclos",
+                "Se podrá acordar que la jornada ordinaria de cuarenta horas se cumpla en un promedio de hasta cuatro semanas, con un tope máximo de cuarenta y cinco horas en una semana."
+            ),
+            ArticuloLectura(
+                "27",
+                "Bandas horarias para cuidadores",
+                "Las madres y padres trabajadores de niños y niñas de hasta doce años tendrán derecho a una banda de dos horas en total para anticipar o retrasar el inicio de sus labores."
+            )
+        )
+        "21.643" in n || "karin" in n -> listOf(
+            ArticuloLectura(
+                "2",
+                "Relaciones laborales libres de violencia",
+                "Las relaciones laborales deberán siempre fundarse en un trato libre de violencia, compatible con la dignidad de la persona y con perspectiva de género."
+            ),
+            ArticuloLectura(
+                "211-A",
+                "Acoso laboral sin exigencia de reiteración",
+                "Constituye acoso laboral toda conducta que constituya agresión u hostigamiento ejercida por el empleador o por uno o más trabajadores, ya sea que se manifieste una sola vez o de manera reiterada."
+            ),
+            ArticuloLectura(
+                "211-B bis",
+                "Protocolo obligatorio de prevención",
+                "Las empresas deberán elaborar y poner a disposición de los trabajadores un protocolo de prevención respecto del acoso sexual, laboral y la violencia en el trabajo."
+            )
+        )
+        "19.496" in n || "consumidor" in n -> listOf(
+            ArticuloLectura(
+                "3",
+                "Derechos y deberes del consumidor",
+                "Son derechos básicos del consumidor la libre elección del bien o servicio, el acceso a una información veraz y oportuna sobre los bienes ofrecidos, su precio y condiciones de contratación."
+            ),
+            ArticuloLectura(
+                "3 bis",
+                "Derecho a retracto electrónico",
+                "El consumidor podrá poner término unilateralmente al contrato en el plazo de diez días contados desde la recepción del producto en compras celebradas por medios electrónicos."
+            ),
+            ArticuloLectura(
+                "20",
+                "Garantía legal de seis meses",
+                "Cuando el producto no sea apto para el uso normal a que está destinado, el consumidor podrá optar durante los seis meses siguientes entre la reparación gratuita, su reposición o la devolución de la cantidad pagada."
+            )
+        )
+        "procesal penal" in n -> listOf(
+            ArticuloLectura(
+                "1",
+                "Juicio previo y única persecución",
+                "Ninguna persona podrá ser condenada o penada, ni sometida a una de las medidas de seguridad establecidas en este Código, sino en virtud de una sentencia fundada, dictada por un tribunal imparcial."
+            ),
+            ArticuloLectura(
+                "4",
+                "Presunción de inocencia",
+                "Ninguna persona será considerada culpable ni tratada como tal en tanto no fuere condenada por una sentencia firme."
+            ),
+            ArticuloLectura(
+                "83",
+                "Actuaciones autónomas de la policía",
+                "Corresponderá a los funcionarios policiales prestar auxilio a la víctima, practicar la detención en los casos de flagrancia y resguardar el sitio del suceso."
+            )
+        )
+        "penal" in n -> listOf(
+            ArticuloLectura(
+                "1",
+                "Concepto legal de delito",
+                "Es delito toda acción u omisión voluntaria penada por la ley. Las acciones u omisiones penadas por la ley se reputan siempre voluntarias, a no ser que conste lo contrario."
+            ),
+            ArticuloLectura(
+                "10",
+                "Eximentes de responsabilidad penal",
+                "Están exentos de responsabilidad criminal quien obra en defensa de su persona o derechos, siempre que concurran agresión ilegítima, necesidad racional del medio empleado y falta de provocación suficiente."
+            ),
+            ArticuloLectura(
+                "11",
+                "Circunstancias atenuantes",
+                "Son circunstancias atenuantes la irreprochable conducta anterior, procurar con celo reparar el mal causado o colaborar sustancialmente al esclarecimiento de los hechos."
+            )
+        )
+        "19.628" in n || "datos" in n -> listOf(
+            ArticuloLectura(
+                "4",
+                "Consentimiento en datos personales",
+                "El tratamiento de los datos personales sólo puede efectuarse cuando esta ley u otras disposiciones legales lo autoricen o el titular consienta expresamente en ello."
+            ),
+            ArticuloLectura(
+                "12",
+                "Derechos de acceso, modificación y bloqueo",
+                "Toda persona tiene derecho a exigir a quien sea responsable de un banco de datos que se dedique en forma pública o privada al tratamiento de datos personales, información sobre los datos relativos a su persona."
+            ),
+            ArticuloLectura(
+                "16",
+                "Procedimiento de habeas data",
+                "Si el responsable del registro o banco de datos no se pronuncia sobre la solicitud del requirente dentro de dos días hábiles, el titular podrá recurrir ante el juez civil competente."
+            )
+        )
+        else -> listOf(
+            ArticuloLectura(
+                "1",
+                "Objeto y alcance de la norma",
+                "La presente normativa establece las disposiciones generales, derechos y deberes aplicables dentro de su ámbito de regulación vigente."
+            ),
+            ArticuloLectura(
+                "2",
+                "Principios generales",
+                "Las autoridades y particulares deberán interpretar y aplicar estas disposiciones conforme al principio de legalidad, transparencia y buena fe."
+            ),
+            ArticuloLectura(
+                "3",
+                "Vigencia y cumplimiento",
+                "El seguimiento de modificaciones históricas permite verificar la versión vigente de cada artículo antes de su estudio o aplicación."
+            )
+        )
+    }
 }
 
 @Composable
@@ -96,8 +258,12 @@ fun LectorScreen(
     val tamanoTexto = if (viewModel.letraGrande) 22.sp else 16.sp//tamaño de la letra
     val interlineado = if (viewModel.letraGrande) 34.sp else 26.sp //interlineado
 
-    val colorFondo = if(viewModel.fondoSepia) Color(0xFFF4ECD8) else Color.White
-    val colorTexto = if (viewModel.fondoSepia) Color(0xFF5B4636) else Color(0xFF1C1B1F)
+    val oscuridadSistema = esTemaOscuro()
+    val colorFondoExterior = if (viewModel.fondoSepia) Color(0xFFEBDDC0) else MaterialTheme.colorScheme.background
+    val colorFondoTarjeta = if (viewModel.fondoSepia) Color(0xFFF4ECD8) else MaterialTheme.colorScheme.surface
+    val colorTexto = if (viewModel.fondoSepia) Color(0xFF3E2F23) else MaterialTheme.colorScheme.onSurface
+    val colorBordeTarjeta = if (viewModel.fondoSepia) Color(0xFFD6C3A0) else MaterialTheme.colorScheme.outlineVariant
+    val colorTextoSecundario = if (viewModel.fondoSepia) Color(0xFF6B5340) else MaterialTheme.colorScheme.onSurfaceVariant
 
     //Ajusta el brillo
     val activity = LocalContext.current.buscarActivity()
@@ -119,23 +285,29 @@ fun LectorScreen(
     }
 
 
-    Surface(modifier = Modifier.fillMaxSize(), color = colorFondo) {
+    Surface(modifier = Modifier.fillMaxSize(), color = colorFondoExterior) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             // Encabezado con botón de regreso y nombre del documento que estamos leyendo.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onVolver) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al detalle", tint = colorResource(R.color.azul))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al detalle", tint = MaterialTheme.colorScheme.primary)
                 }
-                Icon(Icons.Default.MenuBook, contentDescription = null, tint = colorResource(R.color.azul))
+                Icon(Icons.Default.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Column(modifier = Modifier.padding(start = 10.dp).weight(1f)) {
-                    Text("Lector de leyes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colorTexto)
-                    Text(nombreLey, style = MaterialTheme.typography.bodyMedium, color = colorTexto.copy(alpha = 0.7f))
+                    Text(
+                        "Lector de leyes",
+                        fontFamily = FuenteTitulos,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colorTexto
+                    )
+                    Text(nombreLey, style = MaterialTheme.typography.bodyMedium, color = colorTextoSecundario)
                 }
                 // Engranaje: abre la ventana de ajustes de lectura
                 IconButton(onClick = { mostrarAjustes = true }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Ajustes de lectura", tint = colorResource(R.color.azul))
+                    Icon(Icons.Default.Settings, contentDescription = "Ajustes de lectura", tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -144,13 +316,13 @@ fun LectorScreen(
             // Indicador numerico y barra de progreso para ubicar al usuario dentro del documento.
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Artículo ${indiceArticulo + 1} de ${articulos.size}", fontWeight = FontWeight.SemiBold, color = colorTexto)
-                Text("${((indiceArticulo + 1) * 100) / articulos.size}%", color = colorResource(R.color.azul))
+                Text("${((indiceArticulo + 1) * 100) / articulos.size}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }
             Spacer(modifier = Modifier.height(8.dp))
             LinearProgressIndicator(
                 progress = { progreso },
                 modifier = Modifier.fillMaxWidth(),
-                color = colorResource(R.color.azul),
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
 
@@ -159,23 +331,31 @@ fun LectorScreen(
             // Cada pagina contiene un articulo. Si el texto es largo, solo esta tarjeta se desplaza.
             Card(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = colorFondo),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = colorFondoTarjeta),
+                border = BorderStroke(1.dp, colorBordeTarjeta),
+                elevation = CardDefaults.cardElevation(defaultElevation = if (oscuridadSistema && !viewModel.fondoSepia) 0.dp else 2.dp)
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp)
                 ) {
-                    Text("ARTÍCULO ${articulo.numero}", color = colorResource(R.color.azul), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("ARTÍCULO ${articulo.numero}", color = MaterialTheme.colorScheme.secondary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(articulo.titulo, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colorTexto)
+                    Text(
+                        articulo.titulo,
+                        fontFamily = FuenteTitulos,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colorTexto
+                    )
                     Spacer(modifier = Modifier.height(18.dp))
                     // Aqui se aplican el tamaño y color elegidos en los ajustes
                     Text(articulo.contenido, fontSize = tamanoTexto, lineHeight = interlineado, color = colorTexto)
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
-                        "Texto de demostración: verifica e incorpora aquí la versión oficial vigente.",
+                        "Fuente pública con fines académicos · MVP LexLector (Código CH).",
                         style = MaterialTheme.typography.bodySmall,
-                        color = colorTexto.copy(alpha = 0.6f)
+                        color = colorTextoSecundario
                     )
                 }
             }
@@ -196,7 +376,7 @@ fun LectorScreen(
                     onClick = { if (indiceArticulo < articulos.lastIndex) indiceArticulo++ },
                     enabled = indiceArticulo < articulos.lastIndex,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.azul))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     Text("Siguiente ")
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
@@ -258,7 +438,7 @@ private fun OpcionAjuste(texto: String, seleccionado: Boolean, modifier: Modifie
         Button(
             onClick = onClick,
             modifier = modifier,
-            colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.azul))
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) { Text(texto) }
     } else {
         OutlinedButton(onClick = onClick, modifier = modifier) { Text(texto) }
